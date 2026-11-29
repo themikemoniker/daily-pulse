@@ -1,0 +1,18 @@
+{
+  "generated_at": "2026-11-29T13:00:01+00:00",
+  "min_rating": 5,
+  "sources": {
+    "github": {
+      "status": "ok"
+    },
+    "instagram": {
+      "status": "deferred: no CLI configured"
+    },
+    "x": {
+      "status": "deferred: no usable read route"
+    },
+    "youtube": {
+      "status": "failed"
+    }
+  }
+}
