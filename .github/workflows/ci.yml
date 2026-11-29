@@ -3,9 +3,18 @@ on:
   pull_request:
   push:
     branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -13,3 +22,18 @@ jobs:
           python-version: "3.12"
       - run: pip install -e '.[dev]'
       - run: pytest -q
+
+  # Single required check for branch protection (same pattern as pour-ledger-demo).
+  # Pytest is not sharded: the suite is small and sharding needs an extra plugin.
+  ci-ok:
+    name: ci ok
+    if: always()
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: All jobs passed
+        run: |
+          if [ "${{ needs.test.result }}" != "success" ]; then
+            echo "test result: ${{ needs.test.result }}" >&2
+            exit 1
+          fi
